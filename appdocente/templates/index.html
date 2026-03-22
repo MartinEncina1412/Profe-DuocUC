@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    {% load static %}
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DuocUC — Reservas</title>
+    <link rel="stylesheet" href="{% static 'css/main/style.css' %}?v=6">
+    <link rel="stylesheet" href="{% static 'css/styles.css' %}">
+    <link rel="stylesheet" href="{% static 'css/carga-archivos/styles.css' %}">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"
+        integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css">
+</head>
+
+<body>
+
+    <div class="menu">
+        <ion-icon name="menu-outline"></ion-icon>
+        <ion-icon name="close-outline"></ion-icon>
+    </div>
+    <div class="barra-lateral">
+        <div style="display: flex; justify-content: space-between; align-items: center; padding-right: 15px;">
+            <div class="nombre-pagina" style="margin-bottom: 0;">
+                <img src="{% static 'images/logo_duoc.png' %}" alt="DuocUC" id="logo-sidebar">
+            </div>
+            <ion-icon name="menu-outline" id="menu-toggle"
+                style="color: white; font-size: 28px; cursor: pointer;"></ion-icon>
+        </div>
+        <div>
+            <hr>
+        </div>
+
+        <nav class="navegacion">
+            <ul>
+                <li>
+                    <a id="menu1" class="menu1" onclick="show('peticiones')">
+                        <ion-icon name="document-text-outline"></ion-icon>
+                        <span>Mis Peticiones</span>
+                    </a>
+                </li>
+                <li>
+                    <a id="menu4" class="menu4" onclick="show('mi-horario')">
+                        <ion-icon name="person-circle-outline"></ion-icon>
+                        <span>Ver mi horario</span>
+                    </a>
+                </li>
+
+                <li>
+                    <a id="menu3" class="menu3" onclick="show('salas')">
+                        <ion-icon name="calendar-number-outline"></ion-icon>
+                        <span>Ver Salas</span>
+                    </a>
+                </li>
+            </ul>
+        </nav>
+
+        <div class="sidebar-footer">
+            <div class="usuario">
+                <div class="user-avatar">
+                    <i class="bi bi-person-circle"></i>
+                </div>
+                <div class="info-usuario">
+                    <div class="nombre-email">
+                        <span class="nombre">{{ request.user.username }}</span>
+                        <span class="email">{{ request.user.email }}</span>
+                    </div>
+                </div>
+            </div>
+            <a href="{% url 'logout' %}" class="btn-logout" title="Cerrar sesión">
+                <i class="bi bi-box-arrow-left"></i>
+                <span>Cerrar sesión</span>
+            </a>
+        </div>
+    </div>
+
+    <main class="main-content">
+        {% if messages %}
+        <div class="global-messages">
+            {% for message in messages %}
+            <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                <i class="bi bi-info-circle-fill me-2"></i>{{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <!-- Div para peticiones -->
+        <div class="peticiones" id="peticiones" style="display: none;">
+            <div class="section-header">
+                <h1><i class="bi bi-file-earmark-text"></i> Mis Peticiones</h1>
+                <p class="section-subtitle">Historial de solicitudes de reserva</p>
+            </div>
+
+            <div class="peticiones-toolbar">
+                <div class="search-box">
+                    <i class="bi bi-search"></i>
+                    <input type="text" id="buscar-peticion" oninput="filterPeticiones()"
+                        placeholder="Buscar por evento, sala...">
+                </div>
+                <button class="btn-refresh" onclick="loadPeticiones()" title="Recargar">
+                    <i class="bi bi-arrow-clockwise"></i>
+                </button>
+            </div>
+
+            <div class="filter-chips">
+                <button class="chip chip-active" onclick="filterPeticionesByEstado('todas')"
+                    data-estado="todas">Todas</button>
+                <button class="chip chip-pendiente" onclick="filterPeticionesByEstado('pendiente')"
+                    data-estado="pendiente">
+                    <i class="bi bi-clock"></i> Pendientes
+                </button>
+                <button class="chip chip-aceptada" onclick="filterPeticionesByEstado('aceptada')"
+                    data-estado="aceptada">
+                    <i class="bi bi-check-circle"></i> Confirmadas
+                </button>
+                <button class="chip chip-rechazada" onclick="filterPeticionesByEstado('rechazada')"
+                    data-estado="rechazada">
+                    <i class="bi bi-x-circle"></i> Rechazadas
+                </button>
+            </div>
+
+            <div class="card-tabla">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Estado</th>
+                            <th>Fecha</th>
+                            <th>Horario</th>
+                            <th>Sala</th>
+                            <th>Evento</th>
+                        </tr>
+                    </thead>
+                    <tbody id="peticiones-tbody">
+                        <tr>
+                            <td colspan="5" class="text-center py-4 text-muted">
+                                <i class="bi bi-arrow-repeat spin"></i> Cargando peticiones...
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+
+
+        <!-- Div para ver salas -->
+        <div class="salas" id="salas" style="display: none;">
+            <div class="section-header">
+                <h1><i class="bi bi-building"></i> Salas Disponibles</h1>
+                <p class="section-subtitle">Selecciona una sala para ver su disponibilidad</p>
+            </div>
+            <section class="salas-toolbar">
+                <div class="search-box">
+                    <i class="bi bi-search"></i>
+                    <input type="text" placeholder="Buscar sala..." class="form-control">
+                </div>
+                <div class="d-flex gap-2 align-items-center">
+                    <select class="form-select">
+                        <option>Todas las salas</option>
+                        {% for sala in salas %}
+                        <option value="{{ sala.id }}">{{ sala.nombre }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </section>
+
+            <p class="results-count"><strong>{{ salas|length }}</strong> salas encontradas</p>
+
+            <section class="salas-grid">
+                {% for sala in salas %}
+                <a class="sala-card" href="#" data-sala-id="{{ sala.id }}"
+                    onclick="selectSala({{ sala.id }}); return false;">
+                    <div class="sala-card-icon">
+                        <i class="bi bi-display"></i>
+                    </div>
+                    <div class="sala-card-body">
+                        <h2>{{ sala.nombre }}</h2>
+                        <span class="sala-status"><i class="bi bi-circle-fill"></i> Disponible</span>
+                        <p class="sala-type">{{ sala.tipo_sala }}</p>
+                    </div>
+                    <div class="sala-card-arrow">
+                        <i class="bi bi-chevron-right"></i>
+                    </div>
+                </a>
+                {% endfor %}
+            </section>
+        </div>
+
+        <!-- Contenedor del Horario (Inicialmente oculto) -->
+        <div id="container" class="table" style="display: none;">
+            <div id="calendarContainer">
+                <div id="calendar">
+                    <div id="monthYearNavigation">
+                        <button id="prevMonth">◀</button>
+                        <div id="monthYear"></div>
+                        <button id="nextMonth">▶</button>
+                    </div>
+                    <div id="daysOfWeek">
+                        <span>Lun</span>
+                        <span>Mar</span>
+                        <span>Mié</span>
+                        <span>Jue</span>
+                        <span>Vie</span>
+                        <span>Sab</span>
+                        <span>Dom</span>
+                    </div>
+                    <div id="days"></div>
+                </div>
+            </div>
+            <div id="weeklyView">
+                <h3 id="selectedSalaHeader" class="text-center mb-3"></h3>
+                <div id="calendar-grid-container" class="calendar-grid-container">
+                    <div id="calendar-header" class="calendar-header">
+                        <div class="calendar-time-cell" style="border-right:none; background:transparent;"></div>
+                        <div>Lun</div>
+                        <div>Mar</div>
+                        <div>Mié</div>
+                        <div>Jue</div>
+                        <div>Vie</div>
+                        <div>Sáb</div>
+                        <div>Dom</div>
+                    </div>
+                    <div id="schedule" class="calendar-grid">
+                        <!-- Celdas y eventos generados por JS -->
+                    </div>
+                </div>
+            </div>
+        </div>
+
+
+        <!-- Modal para Crear Reserva -->
+        <div class="modal fade" id="modalReserva" tabindex="-1" aria-labelledby="staticBackdropLabel"
+            data-bs-keyboard="false" data-bs-backdrop="static" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content modal-reserva-content">
+                    <div class="modal-header modal-reserva-header">
+                        <h5 class="modal-title" id="modalLabel">
+                            <i class="bi bi-calendar-plus"></i> Nueva Solicitud — <span id="modalSalaName"></span>
+                        </h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                        <form id="formReserva" method="POST" action="{% url 'crear_reserva' %}">
+                            {% csrf_token %}
+                            <input type="hidden" id="sala-id" name="sala-id">
+
+                            <div class="mb-3">
+                                <label for="sala" class="form-label fw-semibold">Sala</label>
+                                <input type="text" id="sala" name="sala" class="form-control" readonly>
+                            </div>
+                            <div class="mb-3">
+                                <label for="nombre-evento" class="form-label fw-semibold">Nombre del Evento</label>
+                                <input type="text" id="nombre-evento" name="nombre-evento" class="form-control"
+                                    placeholder="Ej: Programación Web" required>
+                            </div>
+                            <div class="mb-3">
+                                <label for="descripcion" class="form-label fw-semibold">Descripción</label>
+                                <textarea id="descripcion" name="descripcion" class="form-control" rows="2"
+                                    placeholder="Detalles adicionales (opcional)"></textarea>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-4 mb-3">
+                                    <label for="fecha-ini" class="form-label fw-semibold">Fecha</label>
+                                    <input type="date" id="fecha-ini" name="fecha-ini" class="form-control">
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <label for="hora-inicio" class="form-label fw-semibold">Hora Inicio</label>
+                                    <input type="time" id="hora-inicio" name="hora-inicio" class="form-control">
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <label for="hora-fin" class="form-label fw-semibold">Hora Fin</label>
+                                    <input type="time" id="hora-fin" name="hora-fin" class="form-control">
+                                </div>
+                            </div>
+                            <div class="modal-actions">
+                                <button type="button" class="btn btn-dark" id="abrirModalConfirmacion">
+                                    <i class="bi bi-send"></i> Enviar Solicitud
+                                </button>
+                                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal"
+                                    id="cancelarPrimerModal">
+                                    Cancelar
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Segundo Modal de Confirmación -->
+        <div class="modal fade" id="modalConfirmacion" tabindex="-1" aria-labelledby="modalConfirmacionLabel"
+            data-bs-keyboard="false" data-bs-backdrop="static" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered modal-sm">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="modalConfirmacionLabel">
+                            <i class="bi bi-question-circle"></i> Confirmar Solicitud
+                        </h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body text-center">
+                        <p class="mb-3">¿Confirmas enviar esta solicitud de reserva?</p>
+                        <p class="text-muted small">La solicitud quedará pendiente hasta que un administrador la
+                            apruebe.</p>
+                        <div class="d-flex gap-2 justify-content-center mt-3">
+                            <button type="submit" form="formReserva" class="btn btn-success">
+                                <i class="bi bi-check-lg"></i> Confirmar
+                            </button>
+                            <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal"
+                                id="cancelarSegundoModal">
+                                Cancelar
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <script type="application/json" id="reservas-data">
+    {{ reservas_json|safe }}
+</script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
+        integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz"
+        crossorigin="anonymous"></script>
+    <script type="module" src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.esm.js"></script>
+    <script nomodule src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.js"></script>
+    <script src="{% static 'js/script.js' %}"></script>
+</body>
+
+</html>

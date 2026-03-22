@@ -1,0 +1,215 @@
+/* ============================
+   Panel de Administración
+   ============================ */
+
+.admin-container {
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+/* Header */
+.admin-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 30px;
+}
+
+.admin-header h1 {
+    font-size: 24px;
+    font-weight: 700;
+    color: #1a1a1a;
+    margin-bottom: 4px;
+}
+
+.admin-header h1 i {
+    margin-right: 8px;
+    color: #666;
+}
+
+.admin-header .subtitle {
+    color: #888;
+    font-size: 14px;
+    margin: 0;
+}
+
+/* Filtros */
+.filtros-container {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 25px;
+    flex-wrap: wrap;
+}
+
+.filtro-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 18px;
+    border-radius: 20px;
+    border: 1.5px solid #e0e0e0;
+    background: #fff;
+    color: #666;
+    font-size: 13px;
+    font-weight: 500;
+    text-decoration: none;
+    transition: all 0.2s ease;
+    cursor: pointer;
+}
+
+.filtro-btn:hover {
+    border-color: #999;
+    color: #333;
+}
+
+.filtro-btn.active {
+    background: #1a1a1a;
+    border-color: #1a1a1a;
+    color: #fff;
+}
+
+.filtro-pendiente.active {
+    background: #f59e0b;
+    border-color: #f59e0b;
+}
+
+.filtro-aceptada.active {
+    background: #22c55e;
+    border-color: #22c55e;
+}
+
+.filtro-rechazada.active {
+    background: #ef4444;
+    border-color: #ef4444;
+}
+
+/* Tabla */
+.tabla-container {
+    background: #fff;
+    border-radius: 10px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+    overflow: hidden;
+}
+
+.tabla-solicitudes {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 0;
+    border: none;
+}
+
+.tabla-solicitudes thead {
+    background: #1a1a1a;
+}
+
+.tabla-solicitudes th {
+    color: #fff;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 14px 16px;
+    text-align: left;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.tabla-solicitudes td {
+    padding: 14px 16px;
+    font-size: 14px;
+    border-bottom: 1px solid #f0f0f0;
+    vertical-align: middle;
+}
+
+.tabla-solicitudes tbody tr:hover {
+    background: #fafafa;
+}
+
+/* Badges de estado */
+.badge-estado {
+    display: inline-block;
+    padding: 5px 14px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: capitalize;
+}
+
+.badge-pendiente {
+    background: #fef3c7;
+    color: #92400e;
+}
+
+.badge-aceptada {
+    background: #dcfce7;
+    color: #166534;
+}
+
+.badge-rechazada {
+    background: #fee2e2;
+    color: #991b1b;
+}
+
+/* Info profesor */
+.profesor-info {
+    display: flex;
+    flex-direction: column;
+    text-align: left;
+}
+
+.profesor-info small {
+    color: #888;
+    font-size: 11px;
+}
+
+/* Botones de acción */
+.acciones-cell {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+}
+
+.btn-accion {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 6px 14px;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: all 0.2s ease;
+    cursor: pointer;
+    border: none;
+}
+
+.btn-aceptar {
+    background: #22c55e;
+    color: #fff;
+}
+
+.btn-aceptar:hover {
+    background: #16a34a;
+    color: #fff;
+}
+
+.btn-rechazar {
+    background: #ef4444;
+    color: #fff;
+}
+
+.btn-rechazar:hover {
+    background: #dc2626;
+    color: #fff;
+}
+
+/* Resumen */
+.resumen {
+    margin-top: 15px;
+    padding: 10px 0;
+    color: #888;
+    font-size: 13px;
+}
+
+/* Messages */
+.messages-container {
+    margin-bottom: 20px;
+}
